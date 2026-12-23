@@ -70,7 +70,7 @@ class MainActivity : AppCompatActivity() {
     }
 
     private fun applyBackground() {
-        BgLoader.apply(root, bgView, this)
+        BgLoader.apply(root, bgView, this, BgLoader.SCREEN_MENU)
         statusText.setTextColor(silver)
         trackList.adapter = BgAdapter()
     }
