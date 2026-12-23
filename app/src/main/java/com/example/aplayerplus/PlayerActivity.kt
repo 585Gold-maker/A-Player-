@@ -19,8 +19,8 @@ class PlayerActivity : AppCompatActivity() {
     private var index = 0
     private var prepared = false
 
-    private lateinit var bgView: ImageView
     private lateinit var root: FrameLayout
+    private lateinit var bgView: ImageView
 
     private val silver = 0xFFC0C0C0.toInt()
 
@@ -31,16 +31,18 @@ class PlayerActivity : AppCompatActivity() {
 
         root = findViewById(android.R.id.content)
         bgView = findViewById(R.id.bgView)
-        applyBackground()
-
-        val title = findViewById<TextView>(R.id.trackTitle)
-        title.setTextColor(silver)
-        title.text = File(paths[index]).nameWithoutExtension
 
         paths = intent.getStringArrayListExtra("paths") ?: ArrayList()
         index = intent.getIntExtra("index", 0)
         if (index < 0 || index >= paths.size) index = 0
-        title.text = File(paths[index]).nameWithoutExtension
+
+        applyBackground()
+
+        val title = findViewById<TextView>(R.id.trackTitle)
+        title.setTextColor(silver)
+        if (paths.isNotEmpty()) {
+            title.text = File(paths[index]).nameWithoutExtension
+        }
 
         findViewById<Button>(R.id.btnRestart).setOnClickListener { restart() }
         findViewById<Button>(R.id.btnPlayPause).setOnClickListener { playPause() }
