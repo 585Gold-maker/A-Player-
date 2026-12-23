@@ -1,70 +1,185 @@
 <?xml version="1.0" encoding="utf-8"?>
-<FrameLayout xmlns:android="http://schemas.android.com/apk/res/android"
+<ScrollView xmlns:android="http://schemas.android.com/apk/res/android"
     android:layout_width="match_parent"
     android:layout_height="match_parent">
 
-    <ImageView
-        android:id="@+id/bgView"
-        android:layout_width="match_parent"
-        android:layout_height="match_parent" />
-
     <LinearLayout
         android:layout_width="match_parent"
-        android:layout_height="match_parent"
-        android:orientation="vertical">
+        android:layout_height="wrap_content"
+        android:orientation="vertical"
+        android:padding="16dp">
 
         <TextView
-            android:id="@+id/trackTitle"
-            android:layout_width="match_parent"
+            android:layout_width="wrap_content"
             android:layout_height="wrap_content"
-            android:gravity="center"
-            android:padding="24dp"
-            android:text=""
-            android:textColor="#2b2d42"
-            android:textSize="18sp" />
+            android:text="Фон"
+            android:textSize="16sp"
+            android:textStyle="bold" />
+
+        <RadioGroup
+            android:id="@+id/bgGroup"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content">
+
+            <RadioButton
+                android:id="@+id/bgBlack"
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:text="Чёрный" />
+
+            <RadioButton
+                android:id="@+id/bgGradient"
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:text="Градиент" />
+
+            <RadioButton
+                android:id="@+id/bgTranslucent"
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:text="Полупрозрачный" />
+
+            <RadioButton
+                android:id="@+id/bgColor"
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:text="Цветной" />
+
+            <RadioButton
+                android:id="@+id/bgCustom"
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:text="Свой файл" />
+        </RadioGroup>
 
         <LinearLayout
-            android:layout_width="match_parent"
-            android:layout_height="0dp"
-            android:layout_weight="1" />
-
-        <LinearLayout
+            android:id="@+id/customBox"
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
-            android:orientation="horizontal"
-            android:gravity="center"
-            android:padding="16dp">
+            android:orientation="vertical"
+            android:paddingStart="16dp"
+            android:paddingEnd="16dp"
+            android:visibility="gone">
 
             <Button
-                android:id="@+id/btnRestart"
+                android:id="@+id/btnPick"
                 android:layout_width="wrap_content"
                 android:layout_height="wrap_content"
-                android:text="Заново" />
+                android:text="Выбрать картинку" />
 
             <Button
-                android:id="@+id/btnPlayPause"
+                android:id="@+id/btnDelete"
                 android:layout_width="wrap_content"
                 android:layout_height="wrap_content"
-                android:layout_marginStart="16dp"
-                android:layout_marginEnd="16dp"
-                android:text="II" />
+                android:text="Удалить картинку" />
 
-            <Button
-                android:id="@+id/btnExit"
+            <TextView
+                android:id="@+id/customStatus"
                 android:layout_width="wrap_content"
                 android:layout_height="wrap_content"
-                android:text="Выход" />
+                android:text="" />
+
+            <TextView
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:layout_marginTop="8dp"
+                android:text="Расположение"
+                android:textStyle="bold" />
+
+            <RadioGroup
+                android:id="@+id/placeGroup"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content">
+
+                <RadioButton
+                    android:id="@+id/placeReal"
+                    android:layout_width="wrap_content"
+                    android:layout_height="wrap_content"
+                    android:text="Реальный размер" />
+
+                <RadioButton
+                    android:id="@+id/placeSquare"
+                    android:layout_width="wrap_content"
+                    android:layout_height="wrap_content"
+                    android:text="Квадрат" />
+
+                <RadioButton
+                    android:id="@+id/placeFill"
+                    android:layout_width="wrap_content"
+                    android:layout_height="wrap_content"
+                    android:text="Заполнить экран" />
+
+                <RadioButton
+                    android:id="@+id/placeFit"
+                    android:layout_width="wrap_content"
+                    android:layout_height="wrap_content"
+                    android:text="Подогнать под экран" />
+            </RadioGroup>
+
+            <TextView
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:layout_marginTop="8dp"
+                android:text="Подложка"
+                android:textStyle="bold" />
+
+            <RadioGroup
+                android:id="@+id/backGroup"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content">
+
+                <RadioButton
+                    android:id="@+id/backBlack"
+                    android:layout_width="wrap_content"
+                    android:layout_height="wrap_content"
+                    android:text="Чёрная" />
+
+                <RadioButton
+                    android:id="@+id/backGray"
+                    android:layout_width="wrap_content"
+                    android:layout_height="wrap_content"
+                    android:text="Серая" />
+            </RadioGroup>
         </LinearLayout>
+
+        <TextView
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            android:layout_marginTop="16dp"
+            android:text="Глубина поиска"
+            android:textSize="16sp"
+            android:textStyle="bold" />
+
+        <RadioGroup
+            android:id="@+id/depthGroup"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content">
+
+            <RadioButton
+                android:id="@+id/depthFlat"
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:text="Только папка Mus" />
+
+            <RadioButton
+                android:id="@+id/depthRecursive"
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:text="Все подпапки" />
+
+            <RadioButton
+                android:id="@+id/depthBrowse"
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:text="Папки и файлы списком" />
+        </RadioGroup>
+
+        <CheckBox
+            android:id="@+id/bonusCheck"
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            android:layout_marginTop="16dp"
+            android:text="Бонус: автопереход на следующий трек" />
+
     </LinearLayout>
-
-    <ImageButton
-        android:id="@+id/btnSettings"
-        android:layout_width="48dp"
-        android:layout_height="48dp"
-        android:layout_gravity="center_vertical|end"
-        android:layout_marginEnd="8dp"
-        android:background="?attr/selectableItemBackgroundBorderless"
-        android:contentDescription="Настройки"
-        android:src="@drawable/ic_settings" />
-
-</FrameLayout>
+</ScrollView>
