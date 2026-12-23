@@ -4,7 +4,7 @@ import android.Manifest
 import android.content.Intent
 import android.content.pm.PackageManager
 import android.os.Bundle
-import android.view.View
+import android.os.Environment
 import android.widget.AdapterView
 import android.widget.ArrayAdapter
 import android.widget.ListView
@@ -20,7 +20,6 @@ class MainActivity : AppCompatActivity() {
     private lateinit var trackList: ListView
     private val tracks = ArrayList<String>()   // полные пути к файлам
     private val display = ArrayList<String>()  // что видно в списке
-    private var currentDir: File? = null
 
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
@@ -33,7 +32,8 @@ class MainActivity : AppCompatActivity() {
             startActivity(Intent(this, SettingsActivity::class.java))
         }
 
-        ensureMusicDir()
+        File(Environment.getExternalStoragePublicDirectory(
+            Environment.DIRECTORY_DOWNLOADS), "A-Player+/Mus").mkdirs()
     }
 
     override fun onResume() {
@@ -48,42 +48,30 @@ class MainActivity : AppCompatActivity() {
         if (granted) {
             refresh()
         } else {
-            statusText.text = "Нажмите, чтобы открыть настройки. Разрешение не выдано"
+            statusText.text = "Разрешение не выдано — нажмите, чтобы открыть настройки"
             ActivityCompat.requestPermissions(
                 this, arrayOf(Manifest.permission.READ_MEDIA_AUDIO), 1
             )
         }
     }
 
-    private fun ensureMusicDir() {
-        val dir = File(
-            getExternalFilesDir(null)?.absoluteFile?.parentFile,
-            ""
-        )
-        val musicDir = File(
-            android.os.Environment
-                .getExternalStoragePublicDirectory(android.os.Environment.DIRECTORY_DOWNLOADS),
-            "A-Player+/Mus"
-        )
-        if (!musicDir.exists()) musicDir.mkdirs()
-    }
-
     private fun musicRoot(): File {
-        val base = android.os.Environment
-            .getExternalStoragePublicDirectory(android.os.Environment.DIRECTORY_DOWNLOADS)
+        val base = Environment.getExternalStoragePublicDirectory(
+            Environment.DIRECTORY_DOWNLOADS)
         return File(base, "A-Player+/Mus")
     }
 
     private fun refresh() {
         val root = musicRoot()
-        currentDir = root
         val depth = AppSettings.getDepth(this)
         tracks.clear()
         display.clear()
 
         if (depth == 0) {
+            // Режим 1: только файлы прямо в Mus
             root.listFiles()?.filter { it.isFile }?.forEach { tracks.add(it.absolutePath) }
         } else {
+            // Режим 2: все подпапки сразу
             scanAll(root)
         }
         tracks.sort()
