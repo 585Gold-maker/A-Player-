@@ -10,10 +10,11 @@ import android.widget.ImageView
 import java.io.File
 
 object BgLoader {
+    const val SCREEN_MENU = 0
+    const val SCREEN_PLAYER = 1
 
-    // Красит корневой экран и, если выбран свой файл, кладёт картинку фоном
-    fun apply(root: FrameLayout, bgView: ImageView, context: Context) {
-        when (AppSettings.getBackground(context)) {
+    fun apply(root: FrameLayout, bgView: ImageView, context: Context, screen: Int) {
+        when (AppSettings.getBackground(context, screen)) {
             0 -> { // абсолютно чёрный
                 root.setBackgroundResource(android.R.color.black)
                 bgView.visibility = View.GONE
@@ -32,13 +33,13 @@ object BgLoader {
             }
             else -> { // 4: свой файл на подложке
                 root.setBackgroundColor(
-                    if (AppSettings.getCustomBack(context) == 1)
+                    if (AppSettings.getCustomBack(context, screen) == 1)
                         0xFF4A4A4A.toInt() else 0xFF000000.toInt()
                 )
-                val path = AppSettings.getCustomPath(context)
+                val path = AppSettings.getCustomPath(context, screen)
                 if (path.isNotEmpty() && File(path).exists()) {
                     bgView.visibility = View.VISIBLE
-                    bgView.post { load(bgView, path, AppSettings.getCustomPlace(context)) }
+                    bgView.post { load(bgView, path, AppSettings.getCustomPlace(context, screen)) }
                 } else {
                     bgView.visibility = View.GONE
                 }
@@ -47,7 +48,6 @@ object BgLoader {
     }
 
     private fun load(view: ImageView, path: String, place: Int) {
-        // читаем размер файла, не раздувая память
         val bounds = BitmapFactory.Options().apply { inJustDecodeBounds = true }
         BitmapFactory.decodeFile(path, bounds)
         var sample = 1
@@ -77,12 +77,12 @@ object BgLoader {
                 lp.gravity = Gravity.CENTER
                 view.scaleType = ImageView.ScaleType.CENTER_CROP
             }
-            2 -> { // заполнение экрана (с обрезкой краёв)
+            2 -> { // заполнение экрана
                 lp.width = FrameLayout.LayoutParams.MATCH_PARENT
                 lp.height = FrameLayout.LayoutParams.MATCH_PARENT
                 view.scaleType = ImageView.ScaleType.CENTER_CROP
             }
-            else -> { // подогнать под экран целиком
+            else -> { // подогнать целиком
                 lp.width = FrameLayout.LayoutParams.MATCH_PARENT
                 lp.height = FrameLayout.LayoutParams.MATCH_PARENT
                 view.scaleType = ImageView.ScaleType.FIT_CENTER
