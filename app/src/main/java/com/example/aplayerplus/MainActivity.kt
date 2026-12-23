@@ -5,8 +5,13 @@ import android.content.Intent
 import android.content.pm.PackageManager
 import android.os.Bundle
 import android.os.Environment
+import android.view.View
+import android.view.ViewGroup
 import android.widget.AdapterView
 import android.widget.ArrayAdapter
+import android.widget.FrameLayout
+import android.widget.ImageButton
+import android.widget.ImageView
 import android.widget.ListView
 import android.widget.TextView
 import androidx.appcompat.app.AppCompatActivity
@@ -18,17 +23,24 @@ class MainActivity : AppCompatActivity() {
 
     private lateinit var statusText: TextView
     private lateinit var trackList: ListView
+    private lateinit var bgView: ImageView
+    private lateinit var root: FrameLayout
+
     private val tracks = ArrayList<String>()   // полные пути к файлам
     private val display = ArrayList<String>()  // что видно в списке
+
+    private val silver = 0xFFC0C0C0.toInt()
 
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
         setContentView(R.layout.activity_main)
 
+        root = findViewById(android.R.id.content)
+        bgView = findViewById(R.id.bgView)
         statusText = findViewById(R.id.statusText)
         trackList = findViewById(R.id.trackList)
 
-        statusText.setOnClickListener {
+        findViewById<ImageButton>(R.id.btnSettings).setOnClickListener {
             startActivity(Intent(this, SettingsActivity::class.java))
         }
 
@@ -38,6 +50,8 @@ class MainActivity : AppCompatActivity() {
 
     override fun onResume() {
         super.onResume()
+        applyBackground()
+
         val granted = ContextCompat.checkSelfPermission(
             this, Manifest.permission.READ_MEDIA_AUDIO
         ) == PackageManager.PERMISSION_GRANTED ||
@@ -55,6 +69,21 @@ class MainActivity : AppCompatActivity() {
         }
     }
 
+    private fun applyBackground() {
+        BgLoader.apply(root, bgView, this)
+        statusText.setTextColor(silver)
+        trackList.adapter = BgAdapter()
+    }
+
+    private inner class BgAdapter :
+        ArrayAdapter<String>(this, android.R.layout.simple_list_item_1, display) {
+        override fun getView(position: Int, convertView: View?, parent: ViewGroup): View {
+            val v = super.getView(position, convertView, parent) as TextView
+            v.setTextColor(silver)
+            return v
+        }
+    }
+
     private fun musicRoot(): File {
         val base = Environment.getExternalStoragePublicDirectory(
             Environment.DIRECTORY_DOWNLOADS)
@@ -62,20 +91,18 @@ class MainActivity : AppCompatActivity() {
     }
 
     private fun refresh() {
-        val root = musicRoot()
+        val rootDir = musicRoot()
         val depth = AppSettings.getDepth(this)
         tracks.clear()
         display.clear()
 
         if (depth == 0) {
-            // Режим 1: только файлы прямо в Mus
-            root.listFiles()?.filter { it.isFile }?.forEach { tracks.add(it.absolutePath) }
+            rootDir.listFiles()?.filter { it.isFile }?.forEach { tracks.add(it.absolutePath) }
         } else {
-            // Режим 2: все подпапки сразу
-            scanAll(root)
+            scanAll(rootDir)
         }
         tracks.sort()
-        display.addAll(tracks.map { shorten(it, root.absolutePath) })
+        display.addAll(tracks.map { shorten(it, rootDir.absolutePath) })
 
         statusText.text = "Mus — файлов: ${tracks.size}"
         showList()
@@ -102,8 +129,7 @@ class MainActivity : AppCompatActivity() {
     }
 
     private fun showList() {
-        val adapter = ArrayAdapter(this, android.R.layout.simple_list_item_1, display)
-        trackList.adapter = adapter
+        trackList.adapter = BgAdapter()
         trackList.onItemClickListener = AdapterView.OnItemClickListener { _, _, pos, _ ->
             val intent = Intent(this, PlayerActivity::class.java)
             intent.putStringArrayListExtra("paths", ArrayList(tracks))
