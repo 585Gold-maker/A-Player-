@@ -55,7 +55,7 @@ class PlayerActivity : AppCompatActivity() {
     }
 
     private fun applyBackground() {
-        BgLoader.apply(root, bgView, this)
+        BgLoader.apply(root, bgView, this, BgLoader.SCREEN_PLAYER)
         findViewById<TextView>(R.id.trackTitle).setTextColor(silver)
     }
 
